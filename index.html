@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In Loving Memory of Narasimha Murthy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --primary: #214235;
+      --primary-light: #e8efec;
+      --text: #1f2924;
+      --muted: #5c6b63;
+      --border: #dce4e0;
+      --shadow: 0 8px 24px rgba(33, 66, 53, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem 5rem;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.75rem;
+      padding: 1.5rem 1rem;
+    }
+
+    .subtitle-top {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .dates {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.04em;
+    }
+
+    .quote {
+      max-width: 640px;
+      margin: 1.1rem auto 0;
+      font-style: italic;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .portrait-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--primary-light);
+      margin-bottom: 1.1rem;
+    }
+
+    .portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bio-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .malayalam-note {
+      background: var(--primary-light);
+      border-left: 3px solid var(--primary);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .wall-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .wall-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--primary);
+    }
+
+    .tribute-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .tribute-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tribute-message {
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: pre-line;
+      margin-bottom: 1rem;
+    }
+
+    .tribute-photo {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 0.9rem;
+      max-height: 220px;
+      object-fit: cover;
+    }
+
+    .tribute-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .author-relation {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cta-bar {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background-color: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(33, 66, 53, 0.28);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      background-color: #183227;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="subtitle-top">Forever in Our Hearts</div>
+      <h1>In Loving Memory of Narasimha Murthy</h1>
+      <div class="dates">May 3, 1999 – December 2, 2026</div>
+      <p class="quote">
+        "Gone before us, but never from our hearts. Your love, your laughter, and your light will remain with us forever."
+      </p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Portrait & Tribute -->
+      <aside class="profile-card">
+        <div class="portrait-wrap">
+          <img src="portrait.jpg" alt="Narasimha Murthy" />
+        </div>
+        <p class="bio-text">
+          A dedicated friend, a beloved brother, and a gentle soul who brought warmth and grace wherever he went. This space is dedicated to preserving the memories, laughter, and stories he shared with everyone who knew him.
+        </p>
+        <div class="malayalam-note">
+          <!-- Paste your Malayalam tribute here whenever you're ready -->
+          എന്നും ഞങ്ങളുടെ ഓർമ്മകളിൽ...
+        </div>
+      </aside>
+
+      <!-- Right Column: Memories & Messages -->
+      <main>
+        <div class="wall-header">
+          <h2>Tribute Wall</h2>
+        </div>
+        <div class="tribute-grid" id="tributeGrid"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Replace the # below with your Google Form link -->
+  <div class="cta-bar">
+    <a class="cta-btn" href="YOUR_GOOGLE_FORM_LINK_HERE" target="_blank" rel="noopener">
+      Share a Memory or Photo
+    </a>
+  </div>
+
+  <script>
+    // Add approved memories here — each entry automatically renders as a card
+    const tributes = [
+      {
+        name: "Sarang",
+        relation: "Brother & Colleague",
+        message: "Everyone always said we looked like brothers. I'll carry your smile, your grace, and our memories with me always.",
+        photo: "" // Optional: add image filename e.g. "memories/photo1.jpg"
+      },
+      {
+        name: "Arun",
+        relation: "Friend since 6th Grade & Colleague",
+        message: "From 6th grade to our office days, you were more than a friend—you were part of my family. Life won't be the same without you. Miss you forever, my brother.",
+        photo: ""
+      }
+    ];
+
+    const grid = document.getElementById("tributeGrid");
+
+    tributes.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "tribute-card";
+
+      const photoHTML = item.photo
+        ? `<img class="tribute-photo" src="${item.photo}" alt="Memory from ${item.name}" />`
+        : "";
+
+      card.innerHTML = `
+        <div>
+          ${photoHTML}
+          <p class="tribute-message">${item.message}</p>
+        </div>
+        <div class="tribute-footer">
+          <span class="author-name">${item.name}</span>
+          <span class="author-relation">${item.relation}</span>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>
