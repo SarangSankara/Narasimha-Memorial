@@ -267,46 +267,85 @@
   </div>
 
   <script>
-    // Add approved memories here — each entry automatically renders as a card
-    const tributes = [
-      {
-        name: "Sarang",
-        relation: "Brother & Colleague",
-        message: "Everyone always said we looked like brothers. I'll carry your smile, your grace, and our memories with me always.",
-        photo: "" // Optional: add image filename e.g. "memories/photo1.jpg"
-      },
-      {
-        name: "Arun",
-        relation: "Friend since 6th Grade & Colleague",
-        message: "From 6th grade to our office days, you were more than a friend—you were part of my family. Life won't be the same without you. Miss you forever, my brother.",
-        photo: ""
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH_ra8DINXbuPLV5oFcq9wX276u87HnXEdt9UIpVHoGYULzJXpj2wnV4PVf5hcmb83P9BjzargL1__/pub?gid=106461672&single=true&output=csv";
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ""; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== "")) rows.push(row);
+          row = []; cell = "";
+        } else { cell += ch; }
       }
-    ];
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
 
-    const grid = document.getElementById("tributeGrid");
+    async function loadTributes() {
+      const grid = document.getElementById("tributeGrid");
+      if (!grid) return;
 
-    tributes.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "tribute-card";
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) return;
 
-      const photoHTML = item.photo
-        ? `<img class="tribute-photo" src="${item.photo}" alt="Memory from ${item.name}" />`
-        : "";
+        const headers = rows[0].map(h => h.toLowerCase());
+        const nameIdx = headers.findIndex(h => h.includes("name"));
+        const relIdx = headers.findIndex(h => h.includes("know") || h.includes("relation"));
+        const msgIdx = headers.findIndex(h => h.includes("memory") || h.includes("message"));
+        const permIdx = headers.findIndex(h => h.includes("permission"));
+        const appIdx = headers.findIndex(h => h.includes("approved"));
 
-      card.innerHTML = `
-        <div>
-          ${photoHTML}
-          <p class="tribute-message">${item.message}</p>
-        </div>
-        <div class="tribute-footer">
-          <span class="author-name">${item.name}</span>
-          <span class="author-relation">${item.relation}</span>
-        </div>
-      `;
+        const approvedCards = [];
 
-      grid.appendChild(card);
-    });
+        rows.slice(1).forEach(cols => {
+          const isApproved = appIdx !== -1 && (cols[appIdx] || "").toUpperCase() === "YES";
+          if (!isApproved) return;
+
+          const isAnon = permIdx !== -1 && (cols[permIdx] || "").toLowerCase().includes("anonymous");
+          const author = isAnon ? "Anonymous" : (cols[nameIdx] || "Friend");
+          const relation = cols[relIdx] || "";
+          const message = cols[msgIdx] || "";
+
+          if (!message) return;
+
+          const card = document.createElement("article");
+          card.className = "tribute-card";
+          card.innerHTML = `
+            <div>
+              <p class="tribute-message" style="white-space: pre-line;"></p>
+            </div>
+            <div class="tribute-footer">
+              <span class="author-name"></span>
+              <span class="author-relation"></span>
+            </div>
+          `;
+          card.querySelector(".tribute-message").textContent = message;
+          card.querySelector(".author-name").textContent = author;
+          card.querySelector(".author-relation").textContent = relation;
+          approvedCards.push(card);
+        });
+
+        // Only replace placeholder cards once at least one approved row exists in the Sheet
+        if (approvedCards.length > 0) {
+          grid.innerHTML = "";
+          approvedCards.forEach(card => grid.appendChild(card));
+        }
+      } catch (err) {
+        console.error("Could not load tributes:", err);
+      }
+    }
+
+    loadTributes();
   </script>
-
 </body>
 </html>
