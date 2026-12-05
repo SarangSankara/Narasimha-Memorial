@@ -269,6 +269,37 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRH_ra8DINXbuPLV5oFcq9wX276u87HnXEdt9UIpVHoGYULzJXpj2wnV4PVf5hcmb83P9BjzargL1__/pub?gid=106461672&single=true&output=csv";
 
+    const DEFAULT_TRIBUTES = [
+      {
+        name: "Sarang",
+        relation: "Brother & Colleague",
+        message: "ഇപ്പോഴും വിശ്വസിക്കാനാവുന്നില്ല... നമ്മുടെ രൂപസാദൃശ്യത്തിലൂടെയാണ് നമ്മൾ അടുത്ത സുഹൃത്തുക്കളായത്. ഞാൻ കണ്ടതിൽ വച്ച് ഏറ്റവും നല്ല വ്യക്തിത്വത്തിന് ഉടമയായിരുന്നു നീ. ഇനിയും ഒരുപാട് മുന്നോട്ട് പോയി വലിയ ഉയരങ്ങളിൽ എത്തേണ്ടതായിരുന്നു.\n\nനിന്നെ അടുത്തറിയാവുന്നവരെല്ലാം നിന്റെ ഈ അപ്രതീക്ഷിത വിയോഗത്തിൽ തകർന്നിരിക്കുകയാണ്. അവരെ എങ്ങനെ ആശ്വസിപ്പിക്കണമെന്നോ, സ്വയം എങ്ങനെ ആശ്വസിക്കണമെന്നോ എനിക്കറിയില്ല. ഒരു നിരീശ്വരവാദിയായ ഞാൻ പോലും ഇന്ന് നിനക്കായി പ്രാർത്ഥിച്ചു.\n\nയാത്രയയപ്പ് ചടങ്ങിൽ ഒരു രാജാവിനെപ്പോലെയാണ് നിന്നെ യാത്രയാക്കിയത്. അടുത്ത ജന്മത്തിലും നമുക്ക് നല്ല കൂട്ടുകാരായി ജനിക്കാൻ സാധിക്കട്ടെ. അന്ന് നിന്നെ ഒരിക്കലും തനിച്ചാക്കില്ലെന്നും, നീ എടുത്ത ആ കടുത്ത തീരുമാനത്തിലേക്ക് നിന്നെ ഒരിക്കലും വിട്ടുകൊടുക്കില്ലെന്നും ഞങ്ങൾ ഉറപ്പ് തരുന്നു. വിട, പ്രിയ സുഹൃത്തേ..."
+      },
+      {
+        name: "Arun",
+        relation: "Friend since 6th Grade & Colleague",
+        message: "From 6th grade to our office days, you were more than a friend—you were part of my family. Life won't be the same without you. Miss you forever, my brother."
+      }
+    ];
+
+    function createCard(author, relation, message) {
+      const card = document.createElement("article");
+      card.className = "tribute-card";
+      card.innerHTML = `
+        <div>
+          <p class="tribute-message" style="white-space: pre-line;"></p>
+        </div>
+        <div class="tribute-footer">
+          <span class="author-name"></span>
+          <span class="author-relation"></span>
+        </div>
+      `;
+      card.querySelector(".tribute-message").textContent = message;
+      card.querySelector(".author-name").textContent = author;
+      card.querySelector(".author-relation").textContent = relation;
+      return card;
+    }
+
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -292,6 +323,13 @@
       const grid = document.getElementById("tributeGrid");
       if (!grid) return;
 
+      // 1. Always render default tributes immediately
+      grid.innerHTML = "";
+      DEFAULT_TRIBUTES.forEach(t => {
+        grid.appendChild(createCard(t.name, t.relation, t.message));
+      });
+
+      // 2. Fetch and append approved rows from Google Sheet
       try {
         const res = await fetch(SHEET_CSV_URL);
         const csvText = await res.text();
@@ -305,8 +343,6 @@
         const permIdx = headers.findIndex(h => h.includes("permission"));
         const appIdx = headers.findIndex(h => h.includes("approved"));
 
-        const approvedCards = [];
-
         rows.slice(1).forEach(cols => {
           const isApproved = appIdx !== -1 && (cols[appIdx] || "").toUpperCase() === "YES";
           if (!isApproved) return;
@@ -316,30 +352,10 @@
           const relation = cols[relIdx] || "";
           const message = cols[msgIdx] || "";
 
-          if (!message) return;
-
-          const card = document.createElement("article");
-          card.className = "tribute-card";
-          card.innerHTML = `
-            <div>
-              <p class="tribute-message" style="white-space: pre-line;"></p>
-            </div>
-            <div class="tribute-footer">
-              <span class="author-name"></span>
-              <span class="author-relation"></span>
-            </div>
-          `;
-          card.querySelector(".tribute-message").textContent = message;
-          card.querySelector(".author-name").textContent = author;
-          card.querySelector(".author-relation").textContent = relation;
-          approvedCards.push(card);
+          if (message) {
+            grid.appendChild(createCard(author, relation, message));
+          }
         });
-
-        // Only replace placeholder cards once at least one approved row exists in the Sheet
-        if (approvedCards.length > 0) {
-          grid.innerHTML = "";
-          approvedCards.forEach(card => grid.appendChild(card));
-        }
       } catch (err) {
         console.error("Could not load tributes:", err);
       }
