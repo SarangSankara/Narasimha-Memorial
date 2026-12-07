@@ -272,21 +272,29 @@
     const DEFAULT_TRIBUTES = [
       {
         name: "Sarang",
-        relation: "Colleague",
-        message: "Everyone always said we looked like brothers. I'll carry your smile, your grace, and our memories with me always."
+        relation: "Brother & Colleague",
+        message: "Everyone always said we looked like brothers. I'll carry your smile, your grace, and our memories with me always.",
+        photo: ""
       },
       {
         name: "Arun",
         relation: "Friend since 6th Grade & Colleague",
-        message: "From 6th grade to our office days, you were more than a friend—you were part of my family. Life won't be the same without you. Miss you forever, my brother."
+        message: "From 6th grade to our office days, you were more than a friend—you were part of my family. Life won't be the same without you. Miss you forever, my brother.",
+        photo: ""
       }
     ];
 
-    function createCard(author, relation, message) {
+    function createCard(author, relation, message, photo) {
       const card = document.createElement("article");
       card.className = "tribute-card";
+
+      const photoHTML = photo
+        ? `<img src="${photo}" alt="Memory shared by ${author}" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 0.9rem;">`
+        : "";
+
       card.innerHTML = `
         <div>
+          ${photoHTML}
           <p class="tribute-message" style="white-space: pre-line;"></p>
         </div>
         <div class="tribute-footer">
@@ -323,13 +331,11 @@
       const grid = document.getElementById("tributeGrid");
       if (!grid) return;
 
-      // 1. Always render default tributes immediately
       grid.innerHTML = "";
       DEFAULT_TRIBUTES.forEach(t => {
-        grid.appendChild(createCard(t.name, t.relation, t.message));
+        grid.appendChild(createCard(t.name, t.relation, t.message, t.photo));
       });
 
-      // 2. Fetch and append approved rows from Google Sheet
       try {
         const res = await fetch(SHEET_CSV_URL);
         const csvText = await res.text();
@@ -342,6 +348,7 @@
         const msgIdx = headers.findIndex(h => h.includes("memory") || h.includes("message"));
         const permIdx = headers.findIndex(h => h.includes("permission"));
         const appIdx = headers.findIndex(h => h.includes("approved"));
+        const photoIdx = headers.findIndex(h => h === "photo");
 
         rows.slice(1).forEach(cols => {
           const isApproved = appIdx !== -1 && (cols[appIdx] || "").toUpperCase() === "YES";
@@ -351,9 +358,10 @@
           const author = isAnon ? "Anonymous" : (cols[nameIdx] || "Friend");
           const relation = cols[relIdx] || "";
           const message = cols[msgIdx] || "";
+          const photo = photoIdx !== -1 ? (cols[photoIdx] || "").trim() : "";
 
           if (message) {
-            grid.appendChild(createCard(author, relation, message));
+            grid.appendChild(createCard(author, relation, message, photo));
           }
         });
       } catch (err) {
